@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Memorama K-dramas</title>
+<style>
+body{background:linear-gradient(135deg,#667eea,#764ba2);font-family:Arial,sans-serif;padding:20px;margin:0;min-height:100vh}
+h1,#puntaje{text-align:center;color:#fff}
+h1{margin-bottom:10px;font-size:2.5em}
+#puntaje{font-size:1.8em;margin-bottom:20px;font-weight:bold;text-shadow:2px 2px 4px rgba(0,0,0,.5)}
+#tablero{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;max-width:650px;margin:0 auto}
+.carta{width:140px;height:140px;background:#333;border-radius:12px;cursor:pointer;transition:transform .3s;box-shadow:0 6px 12px rgba(0,0,0,.4)}
+.carta:hover{transform:scale(1.08)}
+.carta img{width:100%;height:100%;border-radius:12px;display:none;object-fit:cover}
+.carta.descubierta{background:#fff;box-shadow:0 0 15px rgba(255,255,255,.7)}
+.carta.descubierta img{display:block}
+.carta.emparejada{opacity:.4;cursor:default;transform:scale(.95)
+}
+</style>
+</head>
+<body>
+<h1>💜 Memorama Actores de Kdramas 💜</h1>
+<div id="puntaje">Parejas: 0/8</div>
+<div id="tablero"></div>
+
+<script>
+const actores = [
+  {nombre: 'Cha Eun-woo', imagen: 'Cha_Euwoo.png'},
+  {nombre: 'Lee Jae-wook', imagen: 'https://elcomercio.pe/resizer/v2/TIHANXUMSBDRDKPTDXARFGVBHE.jpg?auth=790aee3bd13cc0708de08ea9689f53faa25750e931af60152798e2c0c2c06bc1&width=1200&height=1082&quality=75&smart=true'},
+  {nombre: 'Nam Joo-hyuk', imagen: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQfpzjvU1BI1Okg96W8zYjKzx2XT_yxX44zA0RfzqmI3E__By_3AhIt6YQK0WfTP6e3RBQ&usqp=CAU'},
+  {nombre: 'hwang in yeop', imagen: 'https://i.pinimg.com/236x/8d/72/b0/8d72b00f693bb00b338d1ff1613522ea.jpg'},
+  {nombre: 'seo kang joon', imagen: 'https://1.vikiplatform.com/pr/15423pr/e6d2d2bb86.jpg?x=b'},
+  {nombre: 'Park Bo Gum', imagen: 'https://m.media-amazon.com/images/M/MV5BODVjMDU0Y2ItZDAyYy00MDA2LTkyYWUtYjhhOWZkYmI3NDBkXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg'},
+  {nombre: 'Lee Tae Ri', imagen: 'https://i.pinimg.com/736x/e4/a1/23/e4a12327acbc337845608cd9c03ffed2.jpg'},
+  {nombre: 'Wi ha-joon', imagen: 'https://i.pinimg.com/736x/89/0a/e6/890ae634e593c71cc7acbed60c0679a8.jpg'}
+];
+
+let cartasDelJuego = [];         
+let cartasVolteadas = [];       
+let parejasEncontradas = 0;     
+let juegoBloqueado = false;       
+
+for (let i = 0; i < actores.length; i++) {
+  cartasDelJuego.push(actores[i], actores[i]);
+}
+
+function mezclarCartas() {
+  cartasDelJuego.sort(function() {
+    return Math.random() - 0.5;
+  });
+}
+
+function crearTablero() {
+  mezclarCartas();
+  const tablero = document.getElementById('tablero');
+  tablero.innerHTML = ''; 
+
+  for (let i = 0; i < cartasDelJuego.length; i++) {
+    const carta = document.createElement('div');
+    carta.className = 'carta';
+    carta.dataset.nombre = cartasDelJuego[i].nombre;
+    
+    const img = document.createElement('img');
+    img.src = cartasDelJuego[i].imagen;
+    img.alt = cartasDelJuego[i].nombre;
+    
+    carta.appendChild(img);
+    carta.onclick = function() { voltearCarta(carta); };
+    
+    tablero.appendChild(carta);
+  }
+}
+
+function voltearCarta(carta) {
+  if (juegoBloqueado || carta.classList.contains('descubierta')) {
+    return;
+  }
+  
+  carta.classList.add('descubierta');
+  cartasVolteadas.push(carta);
+
+  if (cartasVolteadas.length === 2) {
+    juegoBloqueado = true;
+    verificarPar();
+  }
+}
+
+function verificarPar() {
+  const carta1 = cartasVolteadas[0];
+  const carta2 = cartasVolteadas[1];
+
+  if (carta1.dataset.nombre === carta2.dataset.nombre) {
+    setTimeout(function() {
+      carta1.classList.add('emparejada');
+      carta2.classList.add('emparejada');
+      
+      parejasEncontradas++;
+      document.getElementById('puntaje').textContent = 'Parejas: ' + parejasEncontradas + '/8';
+      
+      cartasVolteadas = [];
+      juegoBloqueado = false;
+
+      if (parejasEncontradas === 8) {
+        setTimeout(function() {
+          alert('¡Felicidades! Completaste el juego 💜');
+          reiniciarJuego();
+        }, 500);
+      }
+    }, 600);
+  } else {
+    setTimeout(function() {
+      carta1.classList.remove('descubierta');
+      carta2.classList.remove('descubierta');
+      
+      cartasVolteadas = [];
+      juegoBloqueado = false;
+    }, 1000);
+  }
+}
+function reiniciarJuego() {
+  parejasEncontradas = 0;
+  document.getElementById('puntaje').textContent = 'Parejas: 0/8';
+  crearTablero();
+}
+crearTablero();
+</script>
+</body>
+</html>
